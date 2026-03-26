@@ -1,36 +1,38 @@
-import {App, PluginSettingTab, Setting} from "obsidian";
-import MyPlugin from "./main";
+import {App, PluginSettingTab, Setting} from 'obsidian'
+import type ObsidianBrowserPlugin from './main'
 
-export interface MyPluginSettings {
-	mySetting: string;
+export interface BrowserSettings {
+	homepage: string
 }
 
-export const DEFAULT_SETTINGS: MyPluginSettings = {
-	mySetting: 'default'
+export const DEFAULT_SETTINGS: BrowserSettings = {
+	homepage: 'https://www.google.com',
 }
 
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+export class BrowserSettingTab extends PluginSettingTab {
+	plugin: ObsidianBrowserPlugin
 
-	constructor(app: App, plugin: MyPlugin) {
-		super(app, plugin);
-		this.plugin = plugin;
+	constructor(app: App, plugin: ObsidianBrowserPlugin) {
+		super(app, plugin)
+		this.plugin = plugin
 	}
 
 	display(): void {
-		const {containerEl} = this;
+		const {containerEl} = this
 
-		containerEl.empty();
+		containerEl.empty()
 
 		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc('It\'s a secret')
-			.addText(text => text
-				.setPlaceholder('Enter your secret')
-				.setValue(this.plugin.settings.mySetting)
-				.onChange(async (value) => {
-					this.plugin.settings.mySetting = value;
-					await this.plugin.saveSettings();
-				}));
+			.setName('Homepage')
+			.setDesc('The default page to open when launching the browser')
+			.addText((text) =>
+				text
+					.setPlaceholder('https://www.google.com')
+					.setValue(this.plugin.settings.homepage)
+					.onChange(async (value) => {
+						this.plugin.settings.homepage = value || DEFAULT_SETTINGS.homepage
+						await this.plugin.saveSettings()
+					}),
+			)
 	}
 }
